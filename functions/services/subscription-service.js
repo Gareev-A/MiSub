@@ -806,6 +806,15 @@ export async function generateCombinedNodeList(
     'X-Ver-Os': '17',
 };
 
+    const isNonRuSubscription = (() => {
+        try {
+            const hostname = new URL(sub.url).hostname.toLowerCase();
+            return hostname === 'nonru.tech' || hostname.endsWith('.nonru.tech');
+        } catch {
+            return false;
+        }
+    })();
+
     // [Fetch Proxy] 获取单点订阅专属拉取代理前缀
     assertPublicNetworkUrl(sub.url);
     let requestUrl = sub.url;
@@ -826,6 +835,19 @@ export async function generateCombinedNodeList(
             }
             requestUrl = assertPublicNetworkUrl(requestUrl).toString();
 
+            if (isNonRuSubscription) {
+                console.info('[NonRU] Outgoing request', {
+                    host: new URL(sub.url).hostname,
+                    userAgent: requestHeaders['User-Agent'],
+                    hwidPresent: Boolean(requestHeaders['X-Hwid']),
+                    hwidLength: requestHeaders['X-Hwid']?.length || 0,
+                    deviceOs: requestHeaders['X-Device-Os'],
+                    deviceModel: requestHeaders['X-Device-Model'],
+                    appVersion: requestHeaders['X-App-Version'],
+                    osVersion: requestHeaders['X-Ver-Os'],
+                });
+            }
+
             const response = await fetchWithRetry(requestUrl, {
                 headers: requestHeaders,
                 redirect: 'follow',
@@ -839,6 +861,14 @@ export async function generateCombinedNodeList(
                       }
                     : {}),
             });
+
+            if (isNonRuSubscription) {
+                console.info('[NonRU] Response', {
+                    status: response.status,
+                    contentType: response.headers.get('content-type') || 'unknown',
+                    hwidActive: response.headers.get('x-hwid-active') || 'not-provided',
+                });
+            }
 
             if (!response.ok) {
                 recordEmptyRuntimeInfo();
@@ -859,6 +889,26 @@ export async function generateCombinedNodeList(
                 if (fallbackNodes.length > 0) {
                     fallbackParsedObjects = fallbackNodes;
                 }
+            }
+
+            if (isNonRuSubscription && fallbackParsedObjects.length === 0) {
+                let responseFormat = 'not-json';
+                try {
+                    const parsedResponse = JSON.parse(text);
+                    responseFormat = parsedResponse && typeof parsedResponse === 'object'
+                        ? (Array.isArray(parsedResponse)
+                            ? 'json-array'
+                            : Object.keys(parsedResponse).slice(0, 12).join(',') || 'json-object')
+                        : 'json-primitive';
+                } catch {
+                    // Upstream response is not JSON.
+                }
+
+                console.warn('[NonRU] No proxy nodes parsed', {
+                    contentType: response.headers.get('content-type') || 'unknown',
+                    hwidActive: response.headers.get('x-hwid-active') || 'not-provided',
+                    responseFormat,
+                });
             }
 
             let validNodes = fallbackParsedObjects.map((node) => node.url);
