@@ -797,7 +797,7 @@ export async function generateCombinedNodeList(
         customUserAgent || getProcessedUserAgent(userAgent, sub.url);
 
     const requestHeaders = {
-    'User-Agent': 'Happ/4.13.0',
+    'User-Agent': 'Happ/2.0.0',
     'X-App-Version': '4.13.0',
     'X-Device-Locale': 'RU',
     'X-Device-Os': 'Android',
