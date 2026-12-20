@@ -797,12 +797,14 @@ export async function generateCombinedNodeList(
         customUserAgent || getProcessedUserAgent(userAgent, sub.url);
 
     const requestHeaders = {
-        'User-Agent': processedUserAgent,
-        'X-HWID': '0163164a9e42c923',
-        'X-Device-OS': 'Android',
-        'X-Ver-OS': '17',
-        'X-Device-model': 'GUJ0N',
-    };
+    'User-Agent': 'Happ/4.13.0',
+    'X-App-Version': '4.13.0',
+    'X-Device-Locale': 'RU',
+    'X-Device-Os': 'Android',
+    'X-Device-Model': 'GUJ0N',
+    'X-Hwid': '0163164a9e42c923',
+    'X-Ver-Os': '17',
+};
 
     // [Fetch Proxy] 获取单点订阅专属拉取代理前缀
     assertPublicNetworkUrl(sub.url);
