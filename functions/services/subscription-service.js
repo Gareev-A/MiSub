@@ -790,10 +790,13 @@ export async function generateCombinedNodeList(
             cached.filterFingerprint !== buildSubscriptionFilterFingerprint(sub);
 
         try {
-            const customUserAgent =
-                typeof sub.customUserAgent === 'string' ? sub.customUserAgent.trim() : '';
-            const processedUserAgent = customUserAgent || getProcessedUserAgent(userAgent, sub.url);
-            const requestHeaders = { 'User-Agent': processedUserAgent };
+            const requestHeaders = {
+    'User-Agent': processedUserAgent,
+    'X-HWID': '0163164a9e42c923',
+    'X-Device-OS': 'Android',
+    'X-Ver-OS': '17',
+    'X-Device-model': 'GUJ0N',
+};
 
             // [Fetch Proxy] 获取单点订阅专属拉取代理前缀
             assertPublicNetworkUrl(sub.url);
